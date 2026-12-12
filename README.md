@@ -13,7 +13,7 @@
 ## 📦 Installation
 
 ```bash
-go get github.com/42Wor/maazdb-go
+go get github.com/42Wor/maazdb-go/v2
 ```
 
 ## ✨ Features
@@ -33,7 +33,7 @@ package main
 import (
 	"fmt"
 	"log"
-	"github.com/42Wor/maazdb-go/maazdb"
+	"github.com/42Wor/maazdb-go/v2/maazdb"
 )
 
 func main() {
@@ -51,7 +51,7 @@ func main() {
 
     // 3. Insert Data
 	db.Query("INSERT INTO users (name) VALUES ('Gopher');")
-	
+
     // 4. Fetch Results
 	results, _ := db.Query("SELECT * FROM users;")
 	fmt.Printf("Results:\n%s\n", results)
