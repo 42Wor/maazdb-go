@@ -1,0 +1,50 @@
+name: Publish maazdb-go
+
+on:
+  push:
+    tags:
+      - "v*"
+  workflow_dispatch:
+    inputs:
+      version:
+        description: "Semver tag to release/index (without leading v, e.g. 2.0.0)"
+        required: true
+        default: "2.0.0"
+
+permissions:
+  contents: write
+
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-go@v5
+        with:
+          go-version: "1.22"
+      - name: Verify Go Module
+        run: |
+          go vet ./...
+          go build ./...
+      - name: Resolve Tag Version
+        id: ver
+        shell: bash
+        run: |
+          if [[ "${{ github.ref }}" == refs/tags/v* ]]; then
+            VERSION="${GITHUB_REF_NAME#v}"
+          else
+            VERSION="${{ github.event.inputs.version }}"
+          fi
+          echo "version=$VERSION" >> "$GITHUB_OUTPUT"
+      - name: Create GitHub Release
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: v${{ steps.ver.outputs.version }}
+          name: maazdb-go v${{ steps.ver.outputs.version }}
+          generate_release_notes: true
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+      - name: Trigger pkg.go.dev / Go Proxy Indexing
+        shell: bash
+        run: |
+          curl -fsSL "https://proxy.golang.org/github.com/42Wor/maazdb-go/@v/v${{ steps.ver.outputs.version }}.info" || true
