@@ -47,4 +47,10 @@ jobs:
       - name: Trigger pkg.go.dev / Go Proxy Indexing
         shell: bash
         run: |
-          curl -fsSL "https://proxy.golang.org/github.com/42Wor/maazdb-go/@v/v${{ steps.ver.outputs.version }}.info" || true
+          VER="${{ steps.ver.outputs.version }}"
+          MAJOR="${VER%%.*}"
+          MOD_PATH="github.com/42!wor/maazdb-go"
+          if [ "$MAJOR" -ge 2 ]; then
+            MOD_PATH="${MOD_PATH}/v${MAJOR}"
+          fi
+          curl -fsSL "https://proxy.golang.org/${MOD_PATH}/@v/v${VER}.info"

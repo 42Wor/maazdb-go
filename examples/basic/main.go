@@ -4,7 +4,7 @@ import (
 	"fmt"
 	"log"
 
-	"github.com/42Wor/maazdb-go/maazdb"
+	"github.com/42Wor/maazdb-go/v2/maazdb"
 )
 
 func main() {
